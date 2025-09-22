@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vortex Editor - Video Suite</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Roboto:wght@300;400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --dark-bg: #0a0a1a;
+            --panel-bg: rgba(15, 23, 42, 0.8);
+            --border-glow: rgba(0, 191, 255, 0.3);
+            --primary-glow: rgba(0, 191, 255, 0.7);
+            --secondary-glow: rgba(139, 92, 246, 0.5);
+        }
+        body { font-family: 'Roboto', sans-serif; background-color: var(--dark-bg); color: #e0e0e0; }
+        .font-orbitron { font-family: 'Orbitron', sans-serif; }
+        .text-glow { text-shadow: 0 0 8px var(--primary-glow); }
+        .panel { background: var(--panel-bg); border: 1px solid var(--border-glow); backdrop-filter: blur(12px); border-radius: 0.5rem; }
+        .btn-primary { background: linear-gradient(45deg, #00BFFF, #8B5CF6); transition: all 0.3s; }
+        .btn-primary:hover { transform: scale(1.05); box-shadow: 0 0 15px var(--primary-glow); }
+        .tab { border-bottom: 2px solid transparent; }
+        .tab.active { color: #00BFFF; border-bottom-color: #00BFFF; }
+        input[type="file"]::file-selector-button {
+            background: #8B5CF6; color: white; border: none; padding: 0.5rem 1rem; border-radius: 0.25rem; cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        input[type="file"]::file-selector-button:hover { background: #6D28D9; }
+        .loader {
+            border: 4px solid #f3f3f330; border-top: 4px solid #00BFFF;
+            border-radius: 50%; width: 50px; height: 50px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+    <div class="container mx-auto max-w-4xl">
+        <header class="text-center mb-8">
+            <h1 class="text-4xl md:text-5xl font-orbitron text-cyan-300 text-glow tracking-widest">VORTEX EDITOR</h1>
+            <p class="text-violet-300">Your Future-Proof Video Editing Suite</p>
+        </header>
+
+        <main class="panel p-6">
+            <div class="flex border-b border-gray-700 mb-6">
+                <button class="tab active px-4 py-2 font-orbitron" onclick="showTab('trim')">Potong Video</button>
+                <button class="tab px-4 py-2 font-orbitron" onclick="showTab('merge')">Gabung Video</button>
+                <button class="tab px-4 py-2 font-orbitron" onclick="showTab('ai_search')">Pencarian Cerdas</button>
+            </div>
+
+            <form id="video-form" enctype="multipart/form-data">
+                <div id="trim-tab" class="space-y-4">
+                    <input type="hidden" name="operation" value="trim">
+                    <div>
+                        <label class="block mb-2 text-cyan-400">1. Unggah Video</label>
+                        <input type="file" name="video" class="w-full p-2 bg-slate-800 border border-slate-600 rounded" required>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block mb-2 text-cyan-400">2. Waktu Mulai (detik)</label>
+                            <input type="number" step="any" name="start_time" placeholder="Contoh: 10.5" class="w-full p-2 bg-slate-800 border border-slate-600 rounded" required>
+                        </div>
+                        <div>
+                            <label class="block mb-2 text-cyan-400">3. Waktu Selesai (detik)</label>
+                            <input type="number" step="any" name="end_time" placeholder="Contoh: 30" class="w-full p-2 bg-slate-800 border border-slate-600 rounded" required>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="merge-tab" class="hidden space-y-4">
+                     <input type="hidden" name="operation" value="merge" disabled>
+                    <div>
+                        <label class="block mb-2 text-cyan-400">1. Pilih Video (minimal 2)</label>
+                        <input type="file" name="videos" class="w-full p-2 bg-slate-800 border border-slate-600 rounded" multiple required>
+                    </div>
+                </div>
+                
+                <div id="smart_cut-tab" class="hidden space-y-4">
+                    <input type="hidden" name="operation" value="smart_cut" disabled>
+                    <div>
+                        <label class="block mb-2 text-cyan-400">1. Unggah Video Utama</label>
+                        <input type="file" name="video" class="w-full p-2 bg-slate-800 border border-slate-600 rounded" required>
+                    </div>
+                    <div>
+                        <label class="block mb-2 text-cyan-400">2. Masukkan Segmen Potongan</label>
+                        <textarea name="descriptions" rows="5" class="w-full p-2 bg-slate-800 border border-slate-600 rounded" placeholder="Satu baris per potongan, format: detik_mulai,detik_selesai,keterangan&#10;Contoh:&#10;5,10,Bagian Pembuka&#10;25,30,Poin Penting&#10;60,65,Penutup"></textarea>
+                        <p class="text-xs text-gray-400 mt-1">Format: `detik_mulai,detik_selesai`. Keterangan bersifat opsional.</p>
+                    </div>
+                </div>
+                
+                <div id="ai_search-tab" class="hidden space-y-4">
+                    <input type="hidden" name="operation" value="ai_search" disabled>
+                    <div>
+                        <label class="block mb-2 text-cyan-400">1. Unggah Video Berita / Rapat / Kuliah</label>
+                        <input type="file" name="video" class="w-full p-2 bg-slate-800 border border-slate-600 rounded" required>
+                    </div>
+                    <div>
+                        <label class="block mb-2 text-cyan-400">2. Masukkan Kata Kunci</label>
+                        <input type="text" name="keyword" placeholder="Contoh: banjir, ekonomi, inflasi" class="w-full p-2 bg-slate-800 border border-slate-600 rounded" required>
+                        <p class="text-xs text-gray-400 mt-1">Aplikasi akan mencari semua segmen video yang mengandung kata kunci ini.</p>
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full mt-6 py-3 font-bold text-white rounded-lg btn-primary font-orbitron">
+                    PROSES VIDEO
+                </button>
+            </form>
+        </main>
+
+        <div id="result-section" class="hidden mt-8 panel p-6 text-center">
+            <h2 id="status-text" class="text-2xl font-orbitron text-violet-300 mb-4">Memproses Video...</h2>
+            <div id="loader" class="mx-auto loader"></div>
+            <div id="video-result" class="hidden">
+                 <video id="preview-video" class="w-full max-w-lg mx-auto rounded-lg mb-4" controls></video>
+                 <a id="download-link" href="#" class="inline-block py-2 px-6 font-bold text-white rounded-lg btn-primary font-orbitron">
+                     UNDUH HASIL
+                 </a>
+            </div>
+            <p id="error-message" class="text-red-400 mt-4"></p>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('video-form');
+        const resultSection = document.getElementById('result-section');
+        const loader = document.getElementById('loader');
+        const statusText = document.getElementById('status-text');
+        const videoResult = document.getElementById('video-result');
+        const previewVideo = document.getElementById('preview-video');
+        const downloadLink = document.getElementById('download-link');
+        const errorMessage = document.getElementById('error-message');
+        
+        let currentTab = 'trim';
+        const tabs = {
+            trim: document.getElementById('trim-tab'),
+            merge: document.getElementById('merge-tab'),
+            smart_cut: document.getElementById('smart_cut-tab'),
+            ai_search: document.getElementById('ai_search-tab')
+        };
+        const tabButtons = document.querySelectorAll('.tab');
+
+        function showTab(tabName) {
+            currentTab = tabName;
+            Object.values(tabs).forEach(tab => tab.classList.add('hidden'));
+            form.querySelectorAll('input, textarea').forEach(input => input.disabled = true);
+            tabButtons.forEach(btn => btn.classList.remove('active'));
+
+            tabs[tabName].classList.remove('hidden');
+            tabs[tabName].querySelectorAll('input, textarea').forEach(input => input.disabled = false);
+            document.querySelector(`.tab[onclick="showTab('${tabName}')"]`).classList.add('active');
+        }
+        
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            resultSection.classList.remove('hidden');
+            loader.classList.remove('hidden');
+            videoResult.classList.add('hidden');
+            statusText.textContent = 'Mengunggah & Memproses Video... (Proses AI bisa memakan waktu lama)';
+            errorMessage.textContent = '';
+
+            const formData = new FormData(form);
+            formData.set('operation', currentTab);
+            
+            try {
+                const response = await fetch('/process', {
+                    method: 'POST',
+                    body: formData,
+                });
+
+                const result = await response.json();
+
+                if (response.ok && result.success) {
+                    statusText.textContent = 'Proses Selesai!';
+                    loader.classList.add('hidden');
+                    videoResult.classList.remove('hidden');
+                    
+                    const filename = result.filename;
+                    previewVideo.src = `/preview/${filename}`;
+                    downloadLink.href = `/download/${filename}`;
+                    downloadLink.download = filename;
+                } else {
+                    throw new Error(result.error || 'Terjadi kesalahan tidak diketahui.');
+                }
+
+            } catch (error) {
+                statusText.textContent = 'Gagal Memproses!';
+                loader.classList.add('hidden');
+                errorMessage.textContent = error.message;
+            }
+        });
+        
+        showTab('trim');
+    </script>
+</body>
+</html>
